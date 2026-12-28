@@ -140,6 +140,10 @@ function formatTime(seconds: number) {
   return `${minutes}:${rest.toString().padStart(2, '0')}`
 }
 
+function tactileFeedback(intensity: 'light' | 'medium' = 'light') {
+  if ('vibrate' in navigator) navigator.vibrate(intensity === 'medium' ? 18 : 8)
+}
+
 function PixelHero({ level, celebrating = false }: { level: number; celebrating?: boolean }) {
   const stage = Math.max(1, Math.min(5, level))
   const shoulder = [0, 42, 50, 58, 68, 76][stage]
@@ -957,7 +961,10 @@ function App() {
       }
       if (field === 'weight') next.weight = typeof value === 'string' ? value : ''
       if (field === 'reps') next.reps = typeof value === 'string' ? value : ''
-      if (field === 'done') next.done = Boolean(value)
+      if (field === 'done') {
+        next.done = Boolean(value)
+        if (next.done) tactileFeedback('medium')
+      }
       if (field === 'durationSeconds') next.durationSeconds = typeof value === 'number' ? value : undefined
       if (field === 'durationEstimated') next.durationEstimated = typeof value === 'boolean' ? value : undefined
       return {
@@ -1126,6 +1133,7 @@ function App() {
   }
 
   const openRestTimer = () => {
+    tactileFeedback()
     if (!timerRunning && (timerSeconds === 0 || timerDurationSeconds !== activeExerciseData.rest)) {
       startExerciseRest(activeExerciseData)
       return
@@ -1156,7 +1164,7 @@ function App() {
         <div className="avatar">HM</div>
       </header>
 
-      <main>
+      <main key={activeTab} className="tab-content">
         {activeTab === 'inicio' && (
           <section className="home-screen">
             <div className="home-gym-scene">
@@ -1457,7 +1465,10 @@ function App() {
                 <button
                   key={item}
                   className={completedFood.includes(item) ? 'check-item done' : 'check-item'}
-                  onClick={() => setCompletedFood(current => current.includes(item) ? current.filter(value => value !== item) : [...current, item])}
+                  onClick={() => {
+                    tactileFeedback(completedFood.includes(item) ? 'light' : 'medium')
+                    setCompletedFood(current => current.includes(item) ? current.filter(value => value !== item) : [...current, item])
+                  }}
                 >
                   <span>{completedFood.includes(item) ? '✓' : ''}</span>{item}
                 </button>
@@ -1691,7 +1702,7 @@ function App() {
 
       {timerVisible && (
         <div className="timer-overlay" role="dialog" aria-modal="true" aria-label="Temporizador de descanso">
-          <button className="timer-close" onClick={() => { setTimerRunning(false); setTimerVisible(false) }}>×</button>
+          <button className="timer-close" onClick={() => { tactileFeedback(); setTimerRunning(false); setTimerVisible(false) }}>×</button>
           <p>{activeExerciseData.name}</p>
           <strong className={timerSeconds <= 10 ? 'urgent' : ''}>{formatTime(timerSeconds)}</strong>
           <div className="timer-progress" role="progressbar" aria-label="Avance del descanso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((timerDurationSeconds - timerSeconds) / timerDurationSeconds * 100)}>
@@ -1700,10 +1711,12 @@ function App() {
           <div className="timer-cue-labels"><span>1/3</span><span>2/3</span><span>FIN</span></div>
           <div className="timer-actions">
             <button onClick={() => {
+              tactileFeedback('medium')
               if (!timerRunning) resumeTimerAudio()
               setTimerRunning(current => !current)
             }}>{timerRunning ? 'Pausar' : 'Continuar'}</button>
             <button onClick={() => {
+              tactileFeedback()
               setTimerDurationSeconds(activeExerciseData.rest)
               setTimerSeconds(activeExerciseData.rest)
               timerCuesPlayedRef.current = new Set()
@@ -1718,11 +1731,11 @@ function App() {
       )}
 
       <nav className="bottom-nav" aria-label="Navegación principal">
-        <button className={activeTab === 'inicio' ? 'active' : ''} onClick={() => setActiveTab('inicio')}><span className="nav-icon"><NavIcon name="inicio" /></span><span className="nav-label">Inicio</span></button>
-        <button className={activeTab === 'day' ? 'active' : ''} onClick={beginWorkout}><span className="nav-icon"><NavIcon name="entreno" /></span><span className="nav-label">Entreno</span></button>
-        <button className={activeTab === 'nutrition' ? 'active' : ''} onClick={() => setActiveTab('nutrition')}><span className="nav-icon"><NavIcon name="comidas" /></span><span className="nav-label">Comidas</span></button>
-        <button className={activeTab === 'progress' ? 'active' : ''} onClick={() => setActiveTab('progress')}><span className="nav-icon"><NavIcon name="medidas" /></span><span className="nav-label">Medidas</span></button>
-        <button className={activeTab === 'settings' ? 'active' : ''} onClick={() => setActiveTab('settings')}><span className="nav-icon"><NavIcon name="ajustes" /></span><span className="nav-label">Ajustes</span></button>
+        <button className={activeTab === 'inicio' ? 'active' : ''} onClick={() => { tactileFeedback(); setActiveTab('inicio') }}><span className="nav-icon"><NavIcon name="inicio" /></span><span className="nav-label">Inicio</span></button>
+        <button className={activeTab === 'day' ? 'active' : ''} onClick={() => { tactileFeedback(); beginWorkout() }}><span className="nav-icon"><NavIcon name="entreno" /></span><span className="nav-label">Entreno</span></button>
+        <button className={activeTab === 'nutrition' ? 'active' : ''} onClick={() => { tactileFeedback(); setActiveTab('nutrition') }}><span className="nav-icon"><NavIcon name="comidas" /></span><span className="nav-label">Comidas</span></button>
+        <button className={activeTab === 'progress' ? 'active' : ''} onClick={() => { tactileFeedback(); setActiveTab('progress') }}><span className="nav-icon"><NavIcon name="medidas" /></span><span className="nav-label">Medidas</span></button>
+        <button className={activeTab === 'settings' ? 'active' : ''} onClick={() => { tactileFeedback(); setActiveTab('settings') }}><span className="nav-icon"><NavIcon name="ajustes" /></span><span className="nav-label">Ajustes</span></button>
       </nav>
     </div>
   )

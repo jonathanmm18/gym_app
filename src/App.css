@@ -32,6 +32,8 @@ button { cursor: pointer; }
   border-radius: 50%; background: #ccff44; color: #11140f; font-size: 11px; font-weight: 900;
 }
 main { padding: 12px 12px 20px; }
+.tab-content { animation: tab-enter .24s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes tab-enter { from { opacity: 0; transform: translateY(7px) scale(.995); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .day-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
 .day-chip {
   min-height: 38px; border: 1px solid #343934; border-radius: 4px; background: #1c201d;
@@ -247,7 +249,9 @@ main { padding: 12px 12px 20px; }
   padding: 4px 4px env(safe-area-inset-bottom); border-top: 1px solid #383d37;
   background: rgba(14, 17, 15, .96); backdrop-filter: blur(18px) saturate(140%);
 }
-.bottom-nav button { min-width: 0; border: 0; background: transparent; color: #899087; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px 0; }.bottom-nav .nav-icon { width: 28px; height: 28px; display: grid; place-items: center; }.bottom-nav .nav-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }.bottom-nav .nav-label { min-height: 14px; color: inherit; font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 10px; line-height: 14px; text-transform: none; }.bottom-nav button.active { color: #ccff44; }.bottom-nav button.active .nav-icon { filter: drop-shadow(0 0 5px rgba(204, 255, 68, .18)); }
+.bottom-nav button { min-width: 0; border: 0; background: transparent; color: #899087; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px 0; }.bottom-nav .nav-icon { width: 28px; height: 28px; display: grid; place-items: center; }.bottom-nav .nav-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }.bottom-nav .nav-label { min-height: 14px; color: inherit; font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 10px; line-height: 14px; text-transform: none; }.bottom-nav button.active { color: #ccff44; }.bottom-nav button.active .nav-icon { filter: drop-shadow(0 0 5px rgba(204, 255, 68, .18)); transform: translateY(-1px); }.bottom-nav button:active { transform: scale(.94); }.bottom-nav button, .bottom-nav button * { transition: color .18s ease, transform .18s ease, filter .18s ease; }
+.check-item { transition: transform .18s ease, background .18s ease, border-color .18s ease; }.check-item:active { transform: scale(.97); }.check-item.done { animation: check-pop .28s cubic-bezier(.2,.8,.2,1); }.mission.done, .set-row.done { animation: check-pop .32s cubic-bezier(.2,.8,.2,1); }@keyframes check-pop { 50% { transform: scale(.975); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tab-content, .check-item.done, .mission.done, .set-row.done { animation: none; } .bottom-nav button, .bottom-nav button *, .check-item { transition: none; } }
 .settings-screen { display: grid; gap: 12px; padding: 4px 0 20px; }
 .settings-intro { padding: 8px 4px 4px; }
 .settings-intro .section-kicker { color: #aab3a6; font-size: 10px; }
