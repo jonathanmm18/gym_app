@@ -18,6 +18,7 @@ export type RespaldoPlan = {
   planes: string[]
   dias: Record<string, PlanDia>
   medidas: Array<{ fecha: string; peso_kg: number; cintura_cm: number }>
+  nutricion?: Record<string, string[]>
   ultimoRespaldo?: string
 }
 
@@ -39,6 +40,7 @@ export function respaldoInicial(): RespaldoPlan {
     planes: [],
     dias: {},
     medidas: [],
+    nutricion: {},
   }
 }
 
@@ -78,6 +80,17 @@ export function validarRespaldo(value: unknown): value is RespaldoPlan {
     return item === undefined || (typeof item === 'number' && Number.isFinite(item) && item > 0)
   })
 
+  const nutricionValida = data.nutricion === undefined || (
+    typeof data.nutricion === 'object'
+    && data.nutricion !== null
+    && !Array.isArray(data.nutricion)
+    && Object.entries(data.nutricion).every(([fecha, alimentos]) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(fecha)
+      && Array.isArray(alimentos)
+      && alimentos.every(alimento => typeof alimento === 'string')
+    )
+  )
+
   const diasValidos = Object.entries(data.dias).every(([fecha, dia]) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !dia || typeof dia !== 'object') return false
     const item = dia as PlanDia
@@ -91,11 +104,12 @@ export function validarRespaldo(value: unknown): value is RespaldoPlan {
   const logrosValidos = data.logros.every(logro => typeof logro.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(logro.fecha))
   const medidasValidas = data.medidas.every(medida => /^\d{4}-\d{2}-\d{2}$/.test(medida.fecha) && typeof medida.peso_kg === 'number' && typeof medida.cintura_cm === 'number')
 
-  return medidasPerfilValidas && diasValidos && logrosValidos && medidasValidas
+  return medidasPerfilValidas && nutricionValida && diasValidos && logrosValidos && medidasValidas
 }
 
-export function exportarRespaldo() {
+export function exportarRespaldo(nutricion: Record<string, string[]>) {
   const data = leerHistorial()
+  data.nutricion = nutricion
   data.ultimoRespaldo = localDateKey()
   guardarHistorial(data)
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })

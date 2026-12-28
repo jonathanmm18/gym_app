@@ -93,6 +93,7 @@ La versión actual usa `localStorage` en el navegador del iPhone y guarda:
 - `trainingRecords`: peso, repeticiones y series realizadas.
 - `completedFood`: comidas y suplementos marcados.
 - `completedSessions`: fechas y grupos musculares completos.
+- `nutritionHistory`: alimentos y suplementos marcados por día.
 - `currentWeight`: peso actual.
 - `currentWaist`: medida de cintura actual.
 - `currentHeight`: altura actual.

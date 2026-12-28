@@ -635,8 +635,9 @@ function App() {
       logros: Object.entries(achievements).map(([id, fecha]) => ({ id, fecha })),
       dias,
       medidas: [...medidasExistentes, { fecha: todayKey, peso_kg: parsedWeight, cintura_cm: parsedWaist }],
+      nutricion: { ...nutritionHistory, [todayKey]: completedFood },
     })
-  }, [parsedWeight, parsedWaist, bmi, progressRoute, progressStage, streak, xp, achievements, records, nutritionPercent, planStartDate, todayKey, completedSessions, completedBonusActivities, coins, bossHealth, bossMaxHealth, bossRewardClaimed, workoutSelectionHistory, completedWorkoutDays])
+  }, [parsedWeight, parsedWaist, bmi, progressRoute, progressStage, streak, xp, achievements, records, nutritionPercent, planStartDate, todayKey, completedSessions, completedBonusActivities, coins, bossHealth, bossMaxHealth, bossRewardClaimed, workoutSelectionHistory, completedWorkoutDays, nutritionHistory, completedFood])
 
   const handleImportFile = async (file: File) => {
     try {
@@ -678,6 +679,10 @@ function App() {
         /^\d{4}-\d{2}-\d{2}$/.test(date) && typeof group === 'string' && Object.hasOwn(workouts, group)
       ))
       localStorage.setItem('completedWorkoutDays', JSON.stringify(importedWorkoutDays))
+    }
+    if (merged.nutricion) {
+      localStorage.setItem('nutritionHistory', JSON.stringify(merged.nutricion))
+      localStorage.setItem('completedFood', JSON.stringify(merged.nutricion[todayKey] || []))
     }
     if (typeof merged.perfil?.pesoKg === 'number') localStorage.setItem('currentWeight', String(merged.perfil.pesoKg))
     if (typeof merged.perfil?.cinturaCm === 'number') localStorage.setItem('currentWaist', String(merged.perfil.cinturaCm))
@@ -1112,7 +1117,7 @@ function App() {
             <div className="backup-card">
               <p className="game-label">RESPALDO</p>
               <button className="backup-button" onClick={() => {
-                exportarRespaldo()
+                exportarRespaldo({ ...nutritionHistory, [todayKey]: completedFood })
                 setBackupInfo(leerHistorial())
               }}>Exportar respaldo</button>
               <label className="backup-button">
