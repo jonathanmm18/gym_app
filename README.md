@@ -104,10 +104,21 @@ En la sección **Respaldo**, `Exportar respaldo` descarga un archivo JSON con el
 
 ## Requisitos
 
-- Windows con Node.js y npm.
-- iPhone y PC en la misma red Wi-Fi.
-- Navegador Safari para instalar la PWA.
+- Node.js y npm.
 - Conexión a internet para las demostraciones remotas de ejercicios.
+
+## PWA para iPhone con Heroku
+
+La app se publica como PWA y se sirve desde Heroku. Los datos de entrenamiento, medidas y progreso permanecen en `localStorage` del Safari o PWA instalado en el iPhone; no se envían a una base de datos externa.
+
+En la pestaña **Ajustes** se pueden configurar horarios locales para desayuno, almuerzo, merienda y cena. Las notificaciones disponibles dependen del soporte de Safari, del modo PWA y de los permisos concedidos en iOS.
+
+Para instalarla en iPhone:
+
+1. Abre la dirección HTTPS de Heroku desde Safari.
+2. Pulsa **Compartir**.
+3. Selecciona **Añadir a pantalla de inicio**.
+4. Usa el icono en la pantalla de inicio. Las demostraciones remotas de ejercicios siguen necesitando internet.
 
 ## Ejecutar localmente
 

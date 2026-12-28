@@ -18,11 +18,11 @@ button { cursor: pointer; }
   width: 100%; max-width: 760px; min-height: 100vh; margin: 0 auto; background:
     radial-gradient(circle at 100% 0, rgba(205, 255, 68, .07), transparent 240px),
     #151816;
-  padding-bottom: 82px;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
 }
 .topbar {
   height: 88px; display: flex; align-items: flex-end; justify-content: space-between;
-  padding: 16px 18px 14px; border-bottom: 1px solid #30352f;
+  padding: max(16px, env(safe-area-inset-top)) 18px 14px; border-bottom: 1px solid #30352f;
   background: rgba(21, 24, 22, .96);
 }
 .eyebrow, .section-kicker {
@@ -244,10 +244,33 @@ main { padding: 12px 12px 20px; }
 .route-confirm-panel button:last-child { border-color: #ccff44; background: #ccff44; color: #11140f; }
 .bottom-nav {
   position: fixed; z-index: 20; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 760px;
-  height: 70px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #383d37;
-  background: #171a17;
+  height: calc(64px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px 4px env(safe-area-inset-bottom); border-top: 1px solid #383d37;
+  background: rgba(23, 26, 23, .94); backdrop-filter: blur(18px);
 }
-.bottom-nav button { border: 0; background: transparent; color: #737d70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 9px; text-transform: uppercase; }.bottom-nav button span { font-size: 17px; }.bottom-nav button.active { color: #ccff44; font-weight: 900; }
+.bottom-nav button { min-width: 0; border: 0; background: transparent; color: #899087; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 9px; text-transform: uppercase; }.bottom-nav button span { min-height: 21px; font-size: 18px; line-height: 21px; }.bottom-nav button.active { color: #ccff44; font-weight: 900; }
+.settings-screen { display: grid; gap: 12px; padding: 4px 0 20px; }
+.settings-intro { padding: 8px 4px 4px; }
+.settings-intro .section-kicker { color: #aab3a6; font-size: 10px; }
+.settings-intro h2 { margin: 4px 0 7px; color: #f2f4ed; font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 22px; font-weight: 700; text-transform: none; }
+.settings-intro > p:last-child { margin: 0; color: #aeb5ac; font-size: 14px; line-height: 1.45; }
+.settings-reminder-list { overflow: hidden; border: 1px solid #343934; border-radius: 14px; background: #202420; }
+.settings-reminder-row { padding: 14px; border-bottom: 1px solid #343934; }
+.settings-reminder-row:last-child { border-bottom: 0; }
+.settings-reminder-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 38px; }
+.settings-reminder-heading > div { display: grid; gap: 4px; }
+.settings-reminder-heading strong { color: #f2f4ed; font-size: 16px; }
+.settings-reminder-heading small { color: #969f94; font-size: 12px; }
+.settings-time-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #343934; color: #aeb5ac; font-size: 14px; }
+.settings-time-row input { min-width: 118px; min-height: 38px; padding: 4px 9px; border: 1px solid #424941; border-radius: 9px; outline: 0; background: #171a17; color: #f2f4ed; color-scheme: dark; font-size: 16px; }
+.ios-switch { position: relative; flex: 0 0 50px; width: 50px; height: 30px; padding: 2px; border: 0; border-radius: 16px; background: #596158; transition: background .18s ease; }
+.ios-switch span { position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0007; transition: transform .18s ease; }
+.ios-switch.on { background: #34c759; }
+.ios-switch.on span { transform: translateX(20px); }
+.ios-switch:focus-visible, .settings-time-row input:focus-visible { outline: 2px solid #ccff44; outline-offset: 2px; }
+.settings-notice { margin: 0; padding: 12px 14px; border: 1px solid #384333; border-radius: 12px; background: #20271e; color: #c7d5b6; font-size: 13px; line-height: 1.4; }
+.settings-notice.warning { border-color: #694938; background: #29201d; color: #ffb39b; }
+.settings-footnote { margin: 0 4px; color: #899087; font-size: 12px; line-height: 1.45; }
 .timer-overlay {
   position: fixed; z-index: 40; left: 50%; bottom: 82px; transform: translateX(-50%);
   width: calc(100% - 24px); max-width: 736px; min-height: 178px; border: 1px solid #626b5e;

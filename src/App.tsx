@@ -77,6 +77,35 @@ type BonusActivityId = typeof bonusActivities[number]['id']
 
 const foodChecks = ['Desayuno', 'Almuerzo', 'Merienda', 'Cena', 'Creatina', 'Omega 3', 'Vitamina D3', 'Magnesio y zinc']
 
+type MealReminder = { id: string; label: string; time: string; enabled: boolean }
+
+const defaultMealReminders: MealReminder[] = [
+  { id: 'desayuno', label: 'Desayuno', time: '09:30', enabled: false },
+  { id: 'almuerzo', label: 'Almuerzo', time: '13:30', enabled: false },
+  { id: 'merienda', label: 'Merienda', time: '16:30', enabled: false },
+  { id: 'cena', label: 'Cena', time: '20:00', enabled: false },
+]
+
+const mealReminderStorageKey = 'mealReminders'
+const mealReminderNotificationBase = 4100
+
+function readMealReminders(): MealReminder[] {
+  try {
+    const stored = JSON.parse(localStorage.getItem(mealReminderStorageKey) || 'null')
+    if (!Array.isArray(stored)) return defaultMealReminders
+    return defaultMealReminders.map(defaultReminder => {
+      const saved = stored.find((item: Partial<MealReminder>) => item.id === defaultReminder.id)
+      return {
+        ...defaultReminder,
+        time: typeof saved?.time === 'string' && /^\d{2}:\d{2}$/.test(saved.time) ? saved.time : defaultReminder.time,
+        enabled: saved?.enabled === true,
+      }
+    })
+  } catch {
+    return defaultMealReminders
+  }
+}
+
 const achievementDefinitions = [
   { id: 'primer_dia', name: 'Primer paso', description: 'Completa tu primer día.', target: 1 },
   { id: 'en_racha', name: 'En racha', description: 'Consigue 3 días completos seguidos.', target: 3 },
@@ -275,7 +304,9 @@ function PixelSprite({ route, stage, celebrating = false, scale = 1 }: { route: 
 }
 
 function App() {
-  const [activeTab, setActiveTab] = useState<'inicio' | 'day' | 'nutrition' | 'progress'>('inicio')
+  const [activeTab, setActiveTab] = useState<'inicio' | 'day' | 'nutrition' | 'progress' | 'settings'>('inicio')
+  const [mealReminders, setMealReminders] = useState<MealReminder[]>(readMealReminders)
+  const [mealReminderMessage, setMealReminderMessage] = useState('')
   const [selectedDay, setSelectedDay] = useState('Piernas')
   const [timerSeconds, setTimerSeconds] = useState(120)
   const [timerRunning, setTimerRunning] = useState(false)
@@ -356,6 +387,50 @@ function App() {
     : null
   const [importPreview, setImportPreview] = useState<ReturnType<typeof leerHistorial> | null>(null)
   const [backupMessage, setBackupMessage] = useState('')
+  const [deviceId] = useState(() => {
+    const stored = localStorage.getItem('plan2026DeviceId')
+    if (stored) return stored
+    const generated = typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    localStorage.setItem('plan2026DeviceId', generated)
+    return generated
+  })
+
+  const uploadRemoteBackup = async () => {
+    const appData = Object.fromEntries(Object.keys(localStorage).map(key => [key, localStorage.getItem(key)]))
+    try {
+      const response = await fetch(`/api/backups/${encodeURIComponent(deviceId)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), appData }),
+      })
+      if (!response.ok) throw new Error()
+      setBackupMessage('Respaldo subido a Heroku correctamente.')
+    } catch {
+      setBackupMessage('No se pudo subir el respaldo. Comprueba tu conexión.')
+    }
+  }
+
+  const downloadRemoteBackup = async () => {
+    try {
+      const response = await fetch(`/api/backups/${encodeURIComponent(deviceId)}`)
+      if (response.status === 404) {
+        setBackupMessage('Todavía no hay un respaldo remoto para este iPhone.')
+        return
+      }
+      if (!response.ok) throw new Error()
+      const remote = await response.json()
+      const appData = remote.payload?.appData
+      if (!appData || typeof appData !== 'object') throw new Error()
+      Object.entries(appData).forEach(([key, value]) => {
+        if (typeof value === 'string') localStorage.setItem(key, value)
+      })
+      setBackupMessage('Respaldo remoto restaurado. Recarga la app para aplicar todo.')
+    } catch {
+      setBackupMessage('No se pudo descargar el respaldo remoto.')
+    }
+  }
 
   const workout = workouts[selectedDay]
 
@@ -486,7 +561,7 @@ function App() {
   const showTimerNotification = async (message: string) => {
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
     try {
-      const options: NotificationOptions = { body: message, tag: `rest-timer-${Date.now()}`, renotify: true }
+      const options = { body: message, tag: `rest-timer-${Date.now()}`, renotify: true }
       if ('serviceWorker' in navigator) {
         const registration = await navigator.serviceWorker.getRegistration()
         if (registration) {
@@ -1012,6 +1087,28 @@ function App() {
     setActiveTab('day')
   }
 
+  const updateMealReminder = async (id: string, patch: Partial<MealReminder>) => {
+    const updatedReminders = mealReminders.map(reminder => reminder.id === id ? { ...reminder, ...patch } : reminder)
+    setMealReminders(updatedReminders)
+    localStorage.setItem(mealReminderStorageKey, JSON.stringify(updatedReminders))
+
+    if (patch.enabled) {
+      if (typeof Notification === 'undefined') {
+        setMealReminderMessage('Este navegador no admite notificaciones locales.')
+        return
+      }
+      const permission = Notification.permission === 'default'
+        ? await Notification.requestPermission()
+        : Notification.permission
+      setMealReminderMessage(permission === 'granted'
+        ? 'Permiso concedido. Los avisos quedan configurados en este iPhone.'
+        : 'Activa las notificaciones de Safari en Ajustes del iPhone para recibir avisos.')
+      return
+    }
+
+    setMealReminderMessage(updatedReminders.some(reminder => reminder.enabled) ? 'Horario actualizado.' : 'Recordatorios desactivados.')
+  }
+
   const openRestTimer = () => {
     if (!timerRunning && (timerSeconds === 0 || timerDurationSeconds !== activeExerciseData.rest)) {
       startExerciseRest(activeExerciseData)
@@ -1038,7 +1135,7 @@ function App() {
       <header className="topbar">
         <div>
           <p className="eyebrow">PLAN 2026</p>
-          <h1 className="game-title">{activeTab === 'inicio' ? 'INICIO' : activeTab === 'day' ? 'ENTRENO' : activeTab === 'nutrition' ? 'Hoy' : 'Progreso'}</h1>
+          <h1 className="game-title">{activeTab === 'inicio' ? 'INICIO' : activeTab === 'day' ? 'ENTRENO' : activeTab === 'nutrition' ? 'Hoy' : activeTab === 'settings' ? 'Ajustes' : 'Progreso'}</h1>
         </div>
         <div className="avatar">HM</div>
       </header>
@@ -1353,6 +1450,50 @@ function App() {
           </section>
         )}
 
+        {activeTab === 'settings' && (
+          <section className="settings-screen">
+            <header className="settings-intro">
+              <p className="section-kicker">Notificaciones</p>
+              <h2>Recordatorios de comidas</h2>
+              <p>Elige a qué hora quieres recibir cada aviso. Se repiten a diario y funcionan sin conexión.</p>
+            </header>
+
+            <div className="settings-reminder-list">
+              {mealReminders.map(reminder => (
+                <article className="settings-reminder-row" key={reminder.id}>
+                  <div className="settings-reminder-heading">
+                    <div>
+                      <strong>{reminder.label}</strong>
+                      <small>Todos los días</small>
+                    </div>
+                    <button
+                      type="button"
+                      className={`ios-switch ${reminder.enabled ? 'on' : ''}`}
+                      role="switch"
+                      aria-checked={reminder.enabled}
+                      aria-label={`${reminder.enabled ? 'Desactivar' : 'Activar'} recordatorio de ${reminder.label.toLowerCase()}`}
+                      onClick={() => void updateMealReminder(reminder.id, { enabled: !reminder.enabled })}
+                    ><span /></button>
+                  </div>
+                  <label className="settings-time-row">
+                    <span>Hora del aviso</span>
+                    <input
+                      type="time"
+                      value={reminder.time}
+                      onChange={event => void updateMealReminder(reminder.id, { time: event.target.value })}
+                    />
+                  </label>
+                </article>
+              ))}
+            </div>
+
+            <p className={`settings-notice ${mealReminderMessage.includes('No se pudieron') || mealReminderMessage.includes('Activa') ? 'warning' : ''}`} aria-live="polite">
+              {mealReminderMessage || 'Al activar un aviso, Safari solicitará permiso para enviar notificaciones cuando la PWA sea compatible.'}
+            </p>
+            <p className="settings-footnote">Los avisos se programan en el iPhone. No necesitan Heroku, internet ni que la app esté abierta.</p>
+          </section>
+        )}
+
         {activeTab === 'progress' && (
           <section className="progress-screen">
             <section className="progress-character">
@@ -1561,10 +1702,11 @@ function App() {
       )}
 
       <nav className="bottom-nav">
-        <button className={activeTab === 'inicio' ? 'active' : ''} onClick={() => setActiveTab('inicio')}><span>★</span>Inicio</button>
+        <button className={activeTab === 'inicio' ? 'active' : ''} onClick={() => setActiveTab('inicio')}><span>⌂</span>Inicio</button>
         <button className={activeTab === 'day' ? 'active' : ''} onClick={beginWorkout}><span>◆</span>Entreno</button>
-        <button className={activeTab === 'nutrition' ? 'active' : ''} onClick={() => setActiveTab('nutrition')}><span>●</span>Nutrición</button>
+        <button className={activeTab === 'nutrition' ? 'active' : ''} onClick={() => setActiveTab('nutrition')}><span>●</span>Comidas</button>
         <button className={activeTab === 'progress' ? 'active' : ''} onClick={() => setActiveTab('progress')}><span>↗</span>Medidas</button>
+        <button className={activeTab === 'settings' ? 'active' : ''} onClick={() => setActiveTab('settings')}><span>⚙</span>Ajustes</button>
       </nav>
     </div>
   )
