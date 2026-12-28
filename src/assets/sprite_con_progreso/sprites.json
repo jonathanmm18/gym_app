@@ -1,0 +1,70 @@
+{
+ "frameWidth": 76,
+ "frameHeight": 111,
+ "animations": {
+  "idle": {
+   "file": "idle.png",
+   "frames": 7
+  },
+  "caminar": {
+   "file": "caminar.png",
+   "frames": 7
+  },
+  "correr": {
+   "file": "correr.png",
+   "frames": 7
+  },
+  "saltar": {
+   "file": "saltar.png",
+   "frames": 7
+  },
+  "agacharse": {
+   "file": "agacharse.png",
+   "frames": 6
+  },
+  "punetazo": {
+   "file": "punetazo.png",
+   "frames": 6
+  },
+  "flexionar": {
+   "file": "flexionar.png",
+   "frames": 6
+  },
+  "pesas": {
+   "file": "pesas.png",
+   "frames": 6
+  },
+  "delgado": {
+   "file": "delgado.png",
+   "frames": 6
+  },
+  "flaco_musculoso": {
+   "file": "flaco_musculoso.png",
+   "frames": 6
+  },
+  "normal": {
+   "file": "normal.png",
+   "frames": 6
+  },
+  "sobrepeso": {
+   "file": "sobrepeso.png",
+   "frames": 5
+  },
+  "musculoso": {
+   "file": "musculoso.png",
+   "frames": 5
+  },
+  "muy_musculoso": {
+   "file": "muy_musculoso.png",
+   "frames": 5
+  },
+  "ruta_delgado": {
+   "file": "ruta_delgado.png",
+   "frames": 9
+  },
+  "ruta_sobrepeso": {
+   "file": "ruta_sobrepeso.png",
+   "frames": 7
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+  "Idle": [
+    "Delgado_Idle.png",
+    "Flaco_Musculoso_Idle.png",
+    "Normal_Idle.png",
+    "Sobrepeso_Idle.png",
+    "Musculoso_Idle.png",
+    "Muy_Musculoso_Idle.png"
+  ],
+  "Caminar": [
+    "Delgado_Caminar.png",
+    "Flaco_Musculoso_Caminar.png",
+    "Normal_Caminar.png",
+    "Sobrepeso_Caminar.png",
+    "Musculoso_Caminar.png",
+    "Muy_Musculoso_Caminar.png"
+  ],
+  "Correr": [
+    "Delgado_Correr.png",
+    "Flaco_Musculoso_Correr.png",
+    "Normal_Correr.png",
+    "Sobrepeso_Correr.png",
+    "Musculoso_Correr.png",
+    "Muy_Musculoso_Correr.png"
+  ],
+  "Saltar": [
+    "Delgado_Saltar.png",
+    "Flaco_Musculoso_Saltar.png",
+    "Normal_Saltar.png",
+    "Sobrepeso_Saltar.png",
+    "Musculoso_Saltar.png",
+    "Muy_Musculoso_Saltar.png"
+  ],
+  "Agacharse": [
+    "Delgado_Agacharse.png",
+    "Flaco_Musculoso_Agacharse.png",
+    "Normal_Agacharse.png",
+    "Sobrepeso_Agacharse.png",
+    "Musculoso_Agacharse.png",
+    "Muy_Musculoso_Agacharse.png"
+  ],
+  "Atacar": [
+    "Delgado_Atacar.png",
+    "Flaco_Musculoso_Atacar.png",
+    "Normal_Atacar.png",
+    "Sobrepeso_Atacar.png",
+    "Musculoso_Atacar.png",
+    "Muy_Musculoso_Atacar.png"
+  ],
+  "Flexionar": [
+    "Delgado_Flexionar.png",
+    "Flaco_Musculoso_Flexionar.png",
+    "Normal_Flexionar.png",
+    "Sobrepeso_Flexionar.png",
+    "Musculoso_Flexionar.png",
+    "Muy_Musculoso_Flexionar.png"
+  ],
+  "Levantar_Pesas": [
+    "Delgado_Levantar_Pesas.png",
+    "Flaco_Musculoso_Levantar_Pesas.png",
+    "Normal_Levantar_Pesas.png",
+    "Sobrepeso_Levantar_Pesas.png",
+    "Musculoso_Levantar_Pesas.png",
+    "Muy_Musculoso_Levantar_Pesas.png"
+  ]
+}
