@@ -303,6 +303,22 @@ function PixelSprite({ route, stage, celebrating = false, scale = 1 }: { route: 
   )
 }
 
+function NavIcon({ name }: { name: 'inicio' | 'entreno' | 'comidas' | 'medidas' | 'ajustes' }) {
+  if (name === 'inicio') {
+    return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.7 12 4l8.5 6.7" /><path d="M5.5 9.5v10h13v-10M9.5 19.5v-6h5v6" /></svg>
+  }
+  if (name === 'entreno') {
+    return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" /><path d="M9 12h6" /></svg>
+  }
+  if (name === 'comidas') {
+    return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4.5 3v4.5A2.5 2.5 0 0 0 7 10v11M9.5 3v18M15.5 3v18M15.5 3c3 2.2 3.2 7.2 0 9" /></svg>
+  }
+  if (name === 'medidas') {
+    return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /><path d="M3 7l6-4 6 9 6-6" /></svg>
+  }
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.6v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L7.6 17l.1-.1A1.7 1.7 0 0 0 8 15a1.7 1.7 0 0 0-1.5-1H6.3v-2.6h.2A1.7 1.7 0 0 0 8 10.3a1.7 1.7 0 0 0-.3-1.9L7.6 8l1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 12.4 5v-.2H15v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2A1.7 1.7 0 0 0 19.4 15Z" /></svg>
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState<'inicio' | 'day' | 'nutrition' | 'progress' | 'settings'>('inicio')
   const [mealReminders, setMealReminders] = useState<MealReminder[]>(readMealReminders)
@@ -1701,12 +1717,12 @@ function App() {
         </div>
       )}
 
-      <nav className="bottom-nav">
-        <button className={activeTab === 'inicio' ? 'active' : ''} onClick={() => setActiveTab('inicio')}><span>⌂</span>Inicio</button>
-        <button className={activeTab === 'day' ? 'active' : ''} onClick={beginWorkout}><span>◆</span>Entreno</button>
-        <button className={activeTab === 'nutrition' ? 'active' : ''} onClick={() => setActiveTab('nutrition')}><span>●</span>Comidas</button>
-        <button className={activeTab === 'progress' ? 'active' : ''} onClick={() => setActiveTab('progress')}><span>↗</span>Medidas</button>
-        <button className={activeTab === 'settings' ? 'active' : ''} onClick={() => setActiveTab('settings')}><span>⚙</span>Ajustes</button>
+      <nav className="bottom-nav" aria-label="Navegación principal">
+        <button className={activeTab === 'inicio' ? 'active' : ''} onClick={() => setActiveTab('inicio')}><span className="nav-icon"><NavIcon name="inicio" /></span><span className="nav-label">Inicio</span></button>
+        <button className={activeTab === 'day' ? 'active' : ''} onClick={beginWorkout}><span className="nav-icon"><NavIcon name="entreno" /></span><span className="nav-label">Entreno</span></button>
+        <button className={activeTab === 'nutrition' ? 'active' : ''} onClick={() => setActiveTab('nutrition')}><span className="nav-icon"><NavIcon name="comidas" /></span><span className="nav-label">Comidas</span></button>
+        <button className={activeTab === 'progress' ? 'active' : ''} onClick={() => setActiveTab('progress')}><span className="nav-icon"><NavIcon name="medidas" /></span><span className="nav-label">Medidas</span></button>
+        <button className={activeTab === 'settings' ? 'active' : ''} onClick={() => setActiveTab('settings')}><span className="nav-icon"><NavIcon name="ajustes" /></span><span className="nav-label">Ajustes</span></button>
       </nav>
     </div>
   )
