@@ -90,7 +90,7 @@ main { padding: 12px 12px 20px; }
 .hero-info small { margin-top: 6px; color: #9da69a; font-size: 8px; }
 .pixel-progress-sprite { image-rendering: pixelated; transform-origin: 50% 100%; filter: drop-shadow(4px 5px 0 rgba(5, 7, 5, .75)); animation: sprite-breathe 1.8s steps(2, end) infinite; }
 .pixel-progress-sprite.celebrating { animation: sprite-celebrate .72s steps(4, end); }
-.pixel-progress-sprite.scaled { transform: scale(2); animation-name: sprite-breathe-scaled; }
+.pixel-progress-sprite.scaled { transform: scale(1); animation-name: sprite-breathe; }
 .pixel-progress-sprite.scaled.celebrating { animation: sprite-celebrate-scaled .72s steps(4, end); }
 @keyframes sprite-breathe { 50% { transform: translateY(-2px); } }
 @keyframes sprite-celebrate { 0%,100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-8px) scale(1.05); } }
@@ -191,8 +191,9 @@ main { padding: 12px 12px 20px; }
 .habit-progress strong { color: #ccff44; font-family: Impact, "Arial Black", sans-serif; font-size: 20px; }
 .progress-note { margin-top: 8px; border-left: 3px solid #ff7043; background: #24201e; border-radius: 3px; padding: 13px; }.progress-note p { margin: 5px 0 0; color: #aaaFA4; font-size: 11px; line-height: 1.5; }
 .progress-screen { display: grid; gap: 14px; }
-.progress-character { min-height: 330px; border:1px solid #343b30; border-radius:4px; background:#1e231c; }
-.progress-character .pixel-progress-sprite { flex: 0 0 auto; image-rendering: pixelated; }
+.progress-character { position:relative; min-height:330px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; border:1px solid #343b30; border-radius:4px; background:#1e231c; overflow:hidden; padding-top:16px; }
+.progress-character .pixel-progress-sprite { position:absolute; left:50%; top:18px; width:152px!important; height:222px!important; transform:translateX(-50%)!important; transform-origin:50% 100%; margin:0; image-rendering:pixelated; animation:none!important; }
+.progress-character .pixel-progress-sprite.celebrating { transform:translateX(-50%)!important; animation:none!important; }
 .progress-character-info { width: min(100%, 260px); }
 .progress-character-info .section-kicker { margin-bottom: 4px; }
 .progress-character-info > strong { display: block; color: #ccff47; font-family: "Pixelify Sans", monospace; font-size: 22px; text-transform: none; }
@@ -411,8 +412,9 @@ main { padding: 12px 12px 20px; }
 .home-gym-scene { position: relative; min-height: 136px; height: 136px; width: 100%; overflow: hidden; display: grid; place-items: end center; padding-bottom: 18px; border: 1px solid #343b30; border-radius: 4px; background: linear-gradient(150deg, #1c221a 0%, #151915 100%); }
 .home-gym-scene .gym-lights { top: 16px; left: 18px; right: 18px; }
 .home-gym-scene .gym-equipment { bottom: 38px; }
-.home-gym-scene .pixel-progress-sprite { position: relative; z-index: 3; margin: 0; }
-.home-gym-scene .pixel-progress-sprite.scaled { transform: scale(1.32); animation: none; }
+.home-gym-scene .pixel-progress-sprite { position:absolute; z-index:3; left:50%; bottom:18px; width:76px!important; height:111px!important; margin:0; transform:translateX(-50%)!important; transform-origin:50% 100%; animation:none!important; }
+.home-gym-scene .pixel-progress-sprite.scaled { transform:translateX(-50%)!important; animation:none!important; }
+.home-gym-scene .pixel-progress-sprite.celebrating { transform:translateX(-50%) scale(1.32)!important; animation:none!important; }
 .home-gym-scene .gym-floor { height: 32px; }
 .home-stage-label { margin: -2px 0 0; color: #aeb5a5; font-family: "Barlow", sans-serif; font-size: 12px; font-weight: 700; text-align: center; text-transform: uppercase; }
 .home-player-bar { min-height: 52px; display: grid; grid-template-columns: 118px minmax(0, 1fr) 50px; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #343b30; border-radius: 4px; background: #1e231c; }

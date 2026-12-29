@@ -294,13 +294,13 @@ function PixelSprite({ route, stage, celebrating = false, scale = 1 }: { route: 
       role="img"
       aria-label={`Ruta ${route}, etapa ${safeStage + 1} de 4`}
       style={{
-        width: 76,
-        height: 111,
+        width: scale === 2 ? 152 : 76,
+        height: scale === 2 ? 222 : 111,
         overflow: 'hidden',
         backgroundImage: `url(${imageUrl})`,
-        backgroundSize: 'auto',
+        backgroundSize: scale === 2 ? '152px 222px' : 'auto',
         backgroundRepeat: 'no-repeat',
-        backgroundPositionX: `${safeStage * -76}px`,
+        backgroundPositionX: `${safeStage * (scale === 2 ? -152 : -76)}px`,
         imageRendering: 'pixelated',
       }}
     />
@@ -1170,7 +1170,7 @@ function App() {
             <div className="home-gym-scene">
               <div className="gym-lights"><i /><i /><i /></div>
               <div className="gym-equipment left" /><div className="gym-equipment right" />
-              <PixelSprite route={progressRoute} stage={displayedStage} celebrating={sessionComplete} scale={2} />
+              <PixelSprite route={progressRoute} stage={displayedStage} celebrating={sessionComplete} scale={1} />
               <div className="gym-floor" />
             </div>
             <div className="home-player-bar" aria-label="Estado del jugador">
