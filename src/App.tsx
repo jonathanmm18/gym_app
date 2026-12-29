@@ -1173,35 +1173,41 @@ function App() {
               <PixelSprite route={progressRoute} stage={displayedStage} celebrating={sessionComplete} scale={2} />
               <div className="gym-floor" />
             </div>
-            <p className="home-stage-label">Etapa {displayedStage + 1}/4 · {currentWeekCount}/5 esta semana</p>
-
             <div className="home-player-bar" aria-label="Estado del jugador">
-              <strong className="home-player-name">HARRY</strong>
-              <span className="home-level">LV {characterLevel}</span>
+              <strong className="home-player-name">HARRY · LV {characterLevel}</strong>
               <div className="home-xp">
-                <span>{xp % 500}/500 XP</span>
+                <span>{xp % 500}/500 XP · {currentWeekCount}/5 esta semana</span>
                 <div className="xp-track"><span style={{ width: `${levelProgress}%` }} /></div>
               </div>
-              <div className="home-streak"><span>🔥</span><strong>{streak}</strong><small>Racha</small></div>
+              <div className="home-streak"><span aria-hidden="true">🔥</span><strong>{streak}</strong><small>Racha</small></div>
             </div>
 
             <button className="home-start-button" disabled={isRestDay} onClick={beginWorkout}>
               {isRestDay ? 'HOY DESCANSAS' : 'EMPEZAR ENTRENAMIENTO'}
             </button>
 
-            <section className="home-mission-panel">
-              <p className="game-label">MISIONES DE HOY</p>
-              <button className={trainingPercent === 100 ? 'mission done' : 'mission'} onClick={() => trainingPercent === 100 ? undefined : beginWorkout()}>
-                <span className="mission-check">{trainingPercent === 100 ? '✓' : ''}</span><span><strong>Completa tu rutina</strong><small>{trainingPercent}% · +10 XP por ejercicio</small></span>
+            <section className="home-today-panel" aria-label="Misiones de hoy">
+              <p className="home-today-title">Hoy</p>
+              <button className="home-today-row" onClick={() => trainingPercent === 100 ? undefined : beginWorkout()}>
+                <span className={trainingPercent === 100 ? 'home-today-check done' : 'home-today-check'}>{trainingPercent === 100 ? '✓' : ''}</span>
+                <strong>Rutina</strong>
+                <em>{trainingPercent}%</em>
+                {trainingPercent === 100 ? null : <span className="home-today-arrow" aria-hidden="true">›</span>}
               </button>
-              <button className={nutritionPercent === 100 ? 'mission done' : 'mission'} onClick={() => setActiveTab('nutrition')}>
-                <span className="mission-check">{nutritionPercent === 100 ? '✓' : ''}</span><span><strong>Cumple tu alimentación</strong><small>{nutritionPercent}% · +20 XP por marca</small></span>
+              <button className="home-today-row" onClick={() => setActiveTab('nutrition')}>
+                <span className={nutritionPercent === 100 ? 'home-today-check done' : 'home-today-check'}>{nutritionPercent === 100 ? '✓' : ''}</span>
+                <strong>Comidas</strong>
+                <em>{nutritionPercent}%</em>
+                {nutritionPercent === 100 ? null : <span className="home-today-arrow" aria-hidden="true">›</span>}
               </button>
-              <button className={sessionComplete ? 'mission done day-mission' : 'mission day-mission'} disabled={!sessionComplete && !isFullPlanDay} onClick={() => {
+              <button className="home-today-row" disabled={!sessionComplete && !isFullPlanDay} onClick={() => {
                 if (sessionComplete) setCompletedSessions(current => current.filter(session => !session.startsWith(`${todayKey}|`)))
                 else { setCompletedSessions(current => [...current, `${todayKey}|${selectedDay}`]); setMissionToast('¡MISIÓN CUMPLIDA!') }
               }}>
-                <span className="mission-check">{sessionComplete ? '✓' : ''}</span><span><strong>Completar el día</strong><small>{sessionComplete ? 'Día registrado' : 'Recompensa: +50 XP'}</small></span>
+                <span className={sessionComplete ? 'home-today-check done' : 'home-today-check'}>{sessionComplete ? '✓' : ''}</span>
+                <strong>Día completo</strong>
+                <em>{sessionComplete ? 'Completado' : 'Pendiente'}</em>
+                {sessionComplete ? null : <span className="home-today-arrow" aria-hidden="true">›</span>}
               </button>
             </section>
 
@@ -1214,7 +1220,7 @@ function App() {
               <div className="boss-health-track"><span style={{ width: `${bossHealth / bossMaxHealth * 100}%` }} /></div>
             </section>
 
-            <section className="achievement-section home-achievement-section">
+            <section className="achievement-section home-achievement-section" hidden>
               <div className="achievement-heading"><p className="game-label">LOGROS</p><span>{Object.keys(achievements).length} de {achievementDefinitions.length}</span></div>
               <div className="achievement-grid">
                 {(showAllAchievements ? achievementDefinitions : nextAchievement ? [nextAchievement] : []).map(definition => {
@@ -1235,7 +1241,7 @@ function App() {
               <button className="achievement-toggle" onClick={() => setShowAllAchievements(current => !current)}>{showAllAchievements ? 'Ver siguiente' : 'Ver todos'}</button>
             </section>
 
-            <div className="backup-card">
+            <div className="backup-card" hidden>
               <p className="game-label">RESPALDO</p>
               <button className="backup-button" onClick={() => {
                 exportarRespaldo({ ...nutritionHistory, [todayKey]: completedFood })
