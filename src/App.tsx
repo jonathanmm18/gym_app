@@ -1385,6 +1385,9 @@ function App() {
                     <div className="sets">
                       {Array.from({ length: exercise.sets }, (_, index) => index + 1).map(setIndex => {
                         const record = records[exercise.id]?.[setIndex]
+                        const previousSet = records[exercise.id]?.[setIndex - 1]
+                        const previousWeight = previousSet?.weight || record?.weight || ''
+                        const previousReps = previousSet?.reps || record?.reps || ''
                         return (
                           <div className={record?.done ? 'set-row done' : 'set-row'} key={setIndex}>
                             <span className="set-label">
@@ -1398,7 +1401,7 @@ function App() {
                                 value={record?.weight || ''}
                                 onFocus={() => ensureSetStarted(exercise.id, setIndex)}
                                 onChange={event => updateRecord(exercise.id, setIndex, 'weight', event.target.value)}
-                                placeholder="—"
+                                placeholder={previousWeight ? `${previousWeight} kg` : 'KG'}
                               />
                             </label>
                             <label>
@@ -1408,7 +1411,7 @@ function App() {
                                 value={record?.reps || ''}
                                 onFocus={() => ensureSetStarted(exercise.id, setIndex)}
                                 onChange={event => updateRecord(exercise.id, setIndex, 'reps', event.target.value)}
-                                placeholder="—"
+                                placeholder={previousReps || 'REPS'}
                               />
                             </label>
                             <button
@@ -1461,25 +1464,44 @@ function App() {
             </div>
             <div className="meal-list">
               <article><span>01</span><div><strong>En ayunas</strong><small>Agua tibia con limón + cúrcuma</small></div></article>
-              <article><span>02</span><div><strong>Desayuno · 9:30</strong><small>4 huevos · avena 35 g · aceitunas 30 g</small></div></article>
-              <article><span>03</span><div><strong>Almuerzo · 13:30</strong><small>Proteína 220-250 g · arroz cocido 100 g · palta 100 g</small></div></article>
-              <article><span>04</span><div><strong>Merienda · 16:30</strong><small>Yogur griego 200 g · mezcla 30 g</small></div></article>
-              <article><span>05</span><div><strong>Cena · 20:00</strong><small>Proteína 220-250 g · camote 120 g · frutos secos 25 g</small></div></article>
-            </div>
-            <div className="check-grid">
-              {foodChecks.map(item => (
-                <button
-                  key={item}
-                  className={completedFood.includes(item) ? 'check-item done' : 'check-item'}
-                  onClick={() => {
-                    tactileFeedback(completedFood.includes(item) ? 'light' : 'medium')
-                    setCompletedFood(current => current.includes(item) ? current.filter(value => value !== item) : [...current, item])
-                  }}
-                >
-                  <span>{completedFood.includes(item) ? '✓' : ''}</span>{item}
-                </button>
+              {[
+                { number: '02', name: 'Desayuno', time: '9:30', detail: '4 huevos · avena 35 g · aceitunas 30 g' },
+                { number: '03', name: 'Almuerzo', time: '13:30', detail: 'Proteína 220-250 g · arroz cocido 100 g · palta 100 g' },
+                { number: '04', name: 'Merienda', time: '16:30', detail: 'Yogur griego 200 g · mezcla 30 g' },
+                { number: '05', name: 'Cena', time: '20:00', detail: 'Proteína 220-250 g · camote 120 g · frutos secos 25 g' },
+              ].map(meal => (
+                <article className={completedFood.includes(meal.name) ? 'meal-row done' : 'meal-row'} key={meal.name}>
+                  <span>{meal.number}</span>
+                  <div><strong>{meal.name} · {meal.time}</strong><small>{meal.detail}</small></div>
+                  <button
+                    type="button"
+                    className="meal-check"
+                    aria-label={`${completedFood.includes(meal.name) ? 'Desmarcar' : 'Marcar'} ${meal.name}`}
+                    aria-pressed={completedFood.includes(meal.name)}
+                    onClick={() => {
+                      tactileFeedback(completedFood.includes(meal.name) ? 'light' : 'medium')
+                      setCompletedFood(current => current.includes(meal.name) ? current.filter(value => value !== meal.name) : [...current, meal.name])
+                    }}
+                  >{completedFood.includes(meal.name) ? '✓' : ''}</button>
+                </article>
               ))}
             </div>
+            <section className="supplements-panel">
+              <p className="section-kicker">Suplementos</p>
+              <div className="supplements-grid">
+                {['Creatina', 'Omega 3', 'Vitamina D3', 'Magnesio y zinc'].map(item => (
+                  <button
+                    key={item}
+                    type="button"
+                    className={completedFood.includes(item) ? 'check-item done' : 'check-item'}
+                    onClick={() => {
+                      tactileFeedback(completedFood.includes(item) ? 'light' : 'medium')
+                      setCompletedFood(current => current.includes(item) ? current.filter(value => value !== item) : [...current, item])
+                    }}
+                  ><span>{completedFood.includes(item) ? '✓' : ''}</span>{item}</button>
+                ))}
+              </div>
+            </section>
           </section>
         )}
 
@@ -1524,6 +1546,30 @@ function App() {
               {mealReminderMessage || 'Al activar un aviso, Safari solicitará permiso para enviar notificaciones cuando la PWA sea compatible.'}
             </p>
             <p className="settings-footnote">Los avisos se programan en el iPhone. No necesitan Heroku, internet ni que la app esté abierta.</p>
+
+            <section className="backup-card settings-backup-card">
+              <p className="game-label">Respaldo</p>
+              <button className="backup-button" onClick={() => {
+                exportarRespaldo({ ...nutritionHistory, [todayKey]: completedFood })
+                setBackupInfo(leerHistorial())
+              }}>Exportar respaldo</button>
+              <label className="backup-button">
+                Importar respaldo
+                <input type="file" accept="application/json,.json" onChange={event => event.target.files?.[0] && handleImportFile(event.target.files[0])} />
+              </label>
+              {backupMessage && <p className="backup-message">{backupMessage}</p>}
+              {importPreview && (
+                <div className="import-confirm">
+                  <p>Este respaldo reemplazará el historial actual.</p>
+                  <button onClick={confirmImport}>Confirmar importación</button>
+                  <button onClick={() => setImportPreview(null)}>Cancelar</button>
+                </div>
+              )}
+              <small>Último respaldo: {backupInfo.ultimoRespaldo || 'Nunca'}</small>
+              {(!backupInfo.ultimoRespaldo || (backupAgeDays !== null && backupAgeDays >= 7)) && (
+                <p className="backup-warning">Han pasado 7 días o no tienes respaldo reciente.</p>
+              )}
+            </section>
           </section>
         )}
 

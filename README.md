@@ -1,6 +1,6 @@
-# gym_app
+# Plan 2026
 
-Gym tracking
+PWA de entrenamiento y nutrición.
 
 ## Plan 2026
 
@@ -19,6 +19,18 @@ PWA móvil para seguir un plan nutricional y una rutina de entrenamiento. Permit
 - Calendario semanal y racha de días completados.
 - Personaje pixelado con XP y niveles.
 - Persistencia local en el navegador mediante `localStorage`.
+- Interacciones animadas con vibración táctil cuando el iPhone lo permite.
+- Barra inferior con iconos SVG consistentes y estados activos claros.
+
+## Vista de la app
+
+| Inicio | Nutrición |
+|---|---|
+| ![Pantalla de inicio](docs/screenshots/inicio.png) | ![Pantalla de nutrición](docs/screenshots/nutricion.png) |
+
+| Ejercicios | Temporizador |
+|---|---|
+| ![Pantalla de ejercicios](docs/screenshots/ejercicios.png) | ![Temporizador de descanso](docs/screenshots/temporizador.png) |
 
 ## Evolución del personaje
 
@@ -105,13 +117,18 @@ En la sección **Respaldo**, `Exportar respaldo` descarga un archivo JSON con el
 ## Requisitos
 
 - Node.js y npm.
-- Conexión a internet para las demostraciones remotas de ejercicios.
+- Heroku CLI para publicar actualizaciones.
+- Conexión a internet para las demostraciones remotas de ejercicios y para cargar la PWA desde Heroku.
 
 ## PWA para iPhone con Heroku
 
-La app se publica como PWA y se sirve desde Heroku. Los datos de entrenamiento, medidas y progreso permanecen en `localStorage` del Safari o PWA instalado en el iPhone; no se envían a una base de datos externa.
+La app se publica como PWA y se sirve desde Heroku:
 
-En la pestaña **Ajustes** se pueden configurar horarios locales para desayuno, almuerzo, merienda y cena. Las notificaciones disponibles dependen del soporte de Safari, del modo PWA y de los permisos concedidos en iOS.
+https://plan2026-pwa-e555db7d1f4f.herokuapp.com/
+
+Los datos de entrenamiento, medidas y progreso permanecen en `localStorage` del Safari o PWA instalado en el iPhone; no se envían a una base de datos externa ni se sincronizan automáticamente entre dispositivos.
+
+En la pestaña **Ajustes** se pueden configurar horarios locales para desayuno, almuerzo, merienda y cena. Las notificaciones disponibles dependen del soporte de Safari, del modo PWA y de los permisos concedidos en iOS; no usa Siri ni Apple Salud.
 
 Para instalarla en iPhone:
 
@@ -122,17 +139,12 @@ Para instalarla en iPhone:
 
 ## Ejecutar localmente
 
-```powershell
-cd C:\Users\Admin\Documents\plane\app
+```bash
 npm install
 npm run dev -- --host 0.0.0.0
 ```
 
-Abre el servidor local indicado por Vite. En el iPhone, Safari debe abrir la dirección de red, por ejemplo:
-
-```text
-http://192.168.1.13:5173
-```
+Abre la dirección que indique Vite. En el iPhone, Safari puede abrirla si ambos dispositivos están en la misma red.
 
 La IP puede cambiar entre sesiones de red.
 
@@ -145,16 +157,18 @@ La IP puede cambiar entre sesiones de red.
 
 ## Compilar
 
-```powershell
+```bash
 npm run build
+npm start
 ```
 
-La salida publicada se genera en `dist/`.
+La salida publicada se genera en `dist/`. `npm start` sirve esa carpeta con el servidor estático usado por Heroku.
 
 ## Próximos pasos recomendados
 
-- Agregar autenticación y una base de datos como Firebase o Supabase.
-- Sincronizar datos entre iPhone y otros dispositivos.
+- Mejorar estados vacíos, carga y confirmaciones.
+- Agregar más microanimaciones a series, comidas y logros.
+- Sincronizar datos entre iPhone y otros dispositivos solo si se decide agregar una base de datos.
 - Guardar una medición histórica en lugar de reemplazar la actual.
 - Añadir gráficos de peso, cintura y porcentaje corporal.
 - Crear imágenes 8-bit propias para los niveles.
