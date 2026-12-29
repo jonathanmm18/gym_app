@@ -158,11 +158,16 @@ main { padding: 12px 12px 20px; }
 .exercise-name { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .exercise-name strong { color: #f2f4ed; font-size: 13px; line-height: 1.15; }.exercise-name small { color: #9da69a; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }.chevron { color: #737d70; font-size: 23px; }
 .sets { position: relative; z-index: 2; border-top: 1px solid #343b30; padding: 8px; background: #121511; }
-.set-row { min-height: 56px; display: grid; grid-template-columns: 34px minmax(0,1fr) minmax(0,1fr) 48px; gap: 8px; align-items: center; }.set-row.done { min-height: 40px; grid-template-columns: 34px minmax(0,1fr) 48px; opacity: .72; }.set-row.done label { display: none; }.set-row.done::after { content: "Serie completada"; color: #aeb5a5; font-family: "Barlow", sans-serif; font-size: 12px; }.set-label { color: #ccff47; font-family: "Pixelify Sans", monospace; font-size: 12px; text-align: center; }.set-label small { display: block; margin-top: 2px; color: #d7ddce; font-size: 9px; font-weight: 600; }
+.set-row { min-height: 56px; display: grid; grid-template-columns: 34px minmax(0,1fr) minmax(0,1fr) 48px; gap: 8px; align-items: center; }.set-row.done { min-height: 40px; grid-template-columns: 34px minmax(0,1fr) 48px; opacity: .72; }.set-row.done label { display: none; }.set-row.done::after { grid-column:2;grid-row:1;content: "Serie completada"; color: #aeb5a5; font-family: "Barlow", sans-serif; font-size: 12px; }.set-label { color: #ccff47; font-family: "Pixelify Sans", monospace; font-size: 12px; text-align: center; }.set-label small { display: block; margin-top: 2px; color: #d7ddce; font-size: 9px; font-weight: 600; }
+.set-row.done .done-button { grid-column:3;grid-row:1; }
 .set-row label {
   height: 48px; border: 1px solid #343b30; border-radius: 4px; background: #1e231c;
   display: grid; grid-template-columns: 28px 1fr; align-items: center; padding: 0 5px;
 }
+.rest-duration-setting { min-height:52px; margin-bottom:8px; padding:6px 8px; border:1px solid #343b30; border-radius:4px; background:#1e231c; display:flex; align-items:center; justify-content:space-between; gap:8px; color:#aeb5a5; font-family:"Barlow",sans-serif; font-size:14px; }
+.rest-duration-control { display:flex; align-items:center; gap:6px; }
+.rest-duration-control input { width:76px; min-height:40px; border:1px solid #343b30; border-radius:4px; background:#121511; color:#f2f4ec; text-align:center; font-family:"Barlow",sans-serif; font-size:16px; font-weight:700; }
+.rest-duration-control small { color:#aeb5a5; font-size:14px; }
 .set-row label span { color: #aeb5a5; font-family: "Barlow", sans-serif; font-size: 11px; font-weight: 800; text-transform: uppercase; }.set-row input { min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: #f5f7f0; text-align: center; font-weight: 900; }
 .done-button { width: 48px; height: 48px; border: 1px solid #4a5147; border-radius: 4px; background: #1e231c; color: #aeb7aa; font-family: "Pixelify Sans", monospace; font-size: 18px; }.set-row.done .done-button { border-color: #ccff47; background: #ccff47; color: #121511; }
 .panel { min-height: calc(100vh - 190px); }
@@ -192,8 +197,8 @@ main { padding: 12px 12px 20px; }
 .progress-note { margin-top: 8px; border-left: 3px solid #ff7043; background: #24201e; border-radius: 3px; padding: 13px; }.progress-note p { margin: 5px 0 0; color: #aaaFA4; font-size: 11px; line-height: 1.5; }
 .progress-screen { display: grid; gap: 14px; }
 .progress-character { position:relative; min-height:330px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; border:1px solid #343b30; border-radius:4px; background:#1e231c; overflow:hidden; padding-top:16px; }
-.progress-character .pixel-progress-sprite { position:absolute; left:50%; top:18px; width:152px!important; height:222px!important; transform:translateX(-50%)!important; transform-origin:50% 100%; margin:0; image-rendering:pixelated; animation:none!important; }
-.progress-character .pixel-progress-sprite.celebrating { transform:translateX(-50%)!important; animation:none!important; }
+.progress-character .pixel-progress-sprite { position:absolute; left:50%; top:18px; width:76px!important; height:111px!important; background-size:auto!important; transform:translateX(-50%) scale(2)!important; transform-origin:50% 0%!important; margin:0; image-rendering:pixelated; animation:none!important; }
+.progress-character .pixel-progress-sprite.celebrating { transform:translateX(-50%) scale(2)!important; transform-origin:50% 0%!important; animation:none!important; }
 .progress-character-info { width: min(100%, 260px); }
 .progress-character-info .section-kicker { margin-bottom: 4px; }
 .progress-character-info > strong { display: block; color: #ccff47; font-family: "Pixelify Sans", monospace; font-size: 22px; text-transform: none; }
@@ -478,12 +483,14 @@ main { padding: 12px 12px 20px; }
   background: #121511; box-shadow: none;
 }
 .timer-overlay p { max-width: 460px; font-family: "Barlow", sans-serif; font-size: 16px; line-height: 1.4; }
-.timer-overlay > strong { font-family: "Pixelify Sans", monospace; font-size: 76px; line-height: 1; color: #ccff47; }
+.timer-overlay > strong { font-family: "Barlow", sans-serif; font-variant-numeric: tabular-nums; font-size: 76px; font-weight: 800; line-height: 1; letter-spacing: 1px; color: #ccff47; }
 .timer-close { top: calc(8px + env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px; font-size: 32px; }
 .timer-progress { width: min(100%, 420px); height: 12px; overflow: hidden; border: 2px solid #596252; background: #171a17; }
 .timer-progress > span { display: block; height: 100%; background: #ccff44; transition: width .25s linear; }
 .timer-cue-labels { width: min(100%, 420px); display: grid; grid-template-columns: repeat(3, 1fr); color: #aeb5ac; font-size: 14px; text-align: center; }
 .timer-cue-labels span:nth-child(2) { border-left: 1px solid #596252; border-right: 1px solid #596252; }
+.timer-adjustments { width:min(100%,420px); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.timer-adjustments button { min-height:56px; border:1px solid #343b30; border-radius:4px; background:#1e231c; color:#f2f4ec; font-family:"Barlow",sans-serif; font-size:16px; font-weight:800; }
 .timer-actions { width: min(100%, 420px); gap: 10px; }
 .timer-actions button, .timer-notification-button { min-height: 56px; border: 1px solid #343b30; border-radius: 4px; background: #1e231c; color: #f2f4ec; font-family: "Barlow", sans-serif; font-size: 16px; font-weight: 800; }
 .timer-notification-button { width: min(100%, 420px); border-color: #ccff47; background: #ccff47; color: #121511; }

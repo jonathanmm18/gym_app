@@ -106,6 +106,46 @@ function readMealReminders(): MealReminder[] {
   }
 }
 
+function readDailyFormsDate() {
+  const savedDate = localStorage.getItem('dailyFormsDate')
+  if (savedDate) return savedDate
+
+  const dates: string[] = []
+  try {
+    const history = JSON.parse(localStorage.getItem('nutritionHistory') || '{}')
+    dates.push(...Object.keys(history).filter(key => /^\d{4}-\d{2}-\d{2}$/.test(key)))
+  } catch {
+    // Keep the current local date if the history cannot be read.
+  }
+  try {
+    const sessions = JSON.parse(localStorage.getItem('completedSessions') || '[]')
+    dates.push(...sessions.map((session: string) => session.split('|')[0]).filter((key: string) => /^\d{4}-\d{2}-\d{2}$/.test(key)))
+  } catch {
+    // Keep existing form data if the session list cannot be read.
+  }
+  return dates.sort().at(-1) || localDateKey()
+}
+
+function clearDailySetMarks(records: Record<string, Record<number, SetRecord>>) {
+  return Object.fromEntries(Object.entries(records).map(([exerciseId, exerciseRecords]) => [
+    exerciseId,
+    Object.fromEntries(Object.entries(exerciseRecords).map(([setIndex, record]) => [
+      setIndex,
+      { ...record, done: false, durationSeconds: undefined, durationEstimated: undefined },
+    ])),
+  ])) as Record<string, Record<number, SetRecord>>
+}
+
+function readExerciseRestDurations(): Record<string, number> {
+  try {
+    const stored = JSON.parse(localStorage.getItem('exerciseRestDurations') || '{}')
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {}
+    return Object.fromEntries(Object.entries(stored).filter(([, value]) => Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 3600)) as Record<string, number>
+  } catch {
+    return {}
+  }
+}
+
 const achievementDefinitions = [
   { id: 'primer_dia', name: 'Primer paso', description: 'Completa tu primer día.', target: 1 },
   { id: 'en_racha', name: 'En racha', description: 'Consigue 3 días completos seguidos.', target: 3 },
@@ -294,13 +334,13 @@ function PixelSprite({ route, stage, celebrating = false, scale = 1 }: { route: 
       role="img"
       aria-label={`Ruta ${route}, etapa ${safeStage + 1} de 4`}
       style={{
-        width: scale === 2 ? 152 : 76,
-        height: scale === 2 ? 222 : 111,
+        width: 76,
+        height: 111,
         overflow: 'hidden',
         backgroundImage: `url(${imageUrl})`,
-        backgroundSize: scale === 2 ? '152px 222px' : 'auto',
+        backgroundSize: 'auto',
         backgroundRepeat: 'no-repeat',
-        backgroundPositionX: `${safeStage * (scale === 2 ? -152 : -76)}px`,
+        backgroundPositionX: `${safeStage * -76}px`,
         imageRendering: 'pixelated',
       }}
     />
@@ -325,6 +365,9 @@ function NavIcon({ name }: { name: 'inicio' | 'entreno' | 'comidas' | 'medidas' 
 
 function App() {
   const [activeTab, setActiveTab] = useState<'inicio' | 'day' | 'nutrition' | 'progress' | 'settings'>('inicio')
+  const [dateNow, setDateNow] = useState(() => new Date())
+  const [dailyFormsDate, setDailyFormsDate] = useState(readDailyFormsDate)
+  const [exerciseRestDurations, setExerciseRestDurations] = useState<Record<string, number>>(readExerciseRestDurations)
   const [mealReminders, setMealReminders] = useState<MealReminder[]>(readMealReminders)
   const [mealReminderMessage, setMealReminderMessage] = useState('')
   const [selectedDay, setSelectedDay] = useState('Piernas')
@@ -345,7 +388,10 @@ function App() {
   const [demoExercise, setDemoExercise] = useState<Exercise | null>(null)
   const [activeExercise, setActiveExercise] = useState(workouts.Piernas.exercises[0].id)
   const [records, setRecords] = useState<Record<string, Record<number, SetRecord>>>(() => {
-    try { return JSON.parse(localStorage.getItem('trainingRecords') || '{}') } catch { return {} }
+    try {
+      const stored = JSON.parse(localStorage.getItem('trainingRecords') || '{}')
+      return dailyFormsDate !== localDateKey() ? clearDailySetMarks(stored) : stored
+    } catch { return {} }
   })
   const setStartedAtRef = useRef<Record<string, number>>({})
   const pendingNextSetRef = useRef<{ exerciseId: string; setIndex: number } | null>(null)
@@ -354,6 +400,7 @@ function App() {
   })
   const [bossRewardClaimed, setBossRewardClaimed] = useState(() => localStorage.getItem('bossRewardClaimed') === 'true')
   const [completedFood, setCompletedFood] = useState<string[]>(() => {
+    if (dailyFormsDate !== localDateKey()) return []
     try { return JSON.parse(localStorage.getItem('completedFood') || '[]') } catch { return [] }
   })
   const [nutritionHistory, setNutritionHistory] = useState<Record<string, string[]>>(() => {
@@ -465,8 +512,28 @@ function App() {
     : bmi >= 27 || parsedWaist >= 94 ? 3
     : bmi >= 24 || parsedWaist >= 85 ? 2
     : 1
-  const today = new Date()
+  const today = dateNow
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+  useEffect(() => {
+    const refreshDate = () => setDateNow(new Date())
+    const interval = window.setInterval(refreshDate, 60_000)
+    document.addEventListener('visibilitychange', refreshDate)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', refreshDate)
+    }
+  }, [])
+  useEffect(() => {
+    if (dailyFormsDate === todayKey) return
+    setRecords(clearDailySetMarks)
+    setCompletedFood([])
+    setTimerRunning(false)
+    setTimerVisible(false)
+    setActiveSetClock(null)
+    pendingNextSetRef.current = null
+    setDailyFormsDate(todayKey)
+    localStorage.setItem('dailyFormsDate', todayKey)
+  }, [dailyFormsDate, todayKey])
   const isRestDay = today.getDay() === 0
   const todaySessionId = `${todayKey}|${selectedDay}`
   const sessionComplete = completedSessions.some(session => session.startsWith(`${todayKey}|`))
@@ -659,13 +726,15 @@ function App() {
   }, [timerSeconds])
 
   useEffect(() => localStorage.setItem('trainingRecords', JSON.stringify(records)), [records])
+  useEffect(() => localStorage.setItem('exerciseRestDurations', JSON.stringify(exerciseRestDurations)), [exerciseRestDurations])
   useEffect(() => localStorage.setItem('bossRewardClaimed', String(bossRewardClaimed)), [bossRewardClaimed])
   useEffect(() => localStorage.setItem('completedFood', JSON.stringify(completedFood)), [completedFood])
   useEffect(() => localStorage.setItem('nutritionHistory', JSON.stringify(nutritionHistory)), [nutritionHistory])
   useEffect(() => localStorage.setItem('achievements', JSON.stringify(achievements)), [achievements])
   useEffect(() => {
+    if (dailyFormsDate !== todayKey) return
     setNutritionHistory(current => ({ ...current, [todayKey]: completedFood }))
-  }, [completedFood, todayKey])
+  }, [completedFood, todayKey, dailyFormsDate])
   useEffect(() => localStorage.setItem('currentWeight', weight), [weight])
   useEffect(() => localStorage.setItem('currentWaist', waist), [waist])
   useEffect(() => localStorage.setItem('currentHeight', height), [height])
@@ -928,8 +997,11 @@ function App() {
   ).join(' ')
 
   const activeExerciseData = useMemo(
-    () => workout.exercises.find(exercise => exercise.id === activeExercise) || workout.exercises[0],
-    [activeExercise, workout]
+    () => {
+      const exercise = workout.exercises.find(item => item.id === activeExercise) || workout.exercises[0]
+      return { ...exercise, rest: exerciseRestDurations[exercise.id] ?? exercise.rest }
+    },
+    [activeExercise, exerciseRestDurations, workout]
   )
 
   const setTrackingKey = (exerciseId: string, setIndex: number) => `${exerciseId}|${setIndex}`
@@ -974,6 +1046,12 @@ function App() {
     })
   }
 
+  const updateExerciseRest = (exerciseId: string, value: string) => {
+    const seconds = Number.parseInt(value, 10)
+    if (!Number.isFinite(seconds) || seconds < 0 || seconds > 3600) return
+    setExerciseRestDurations(current => ({ ...current, [exerciseId]: seconds }))
+  }
+
   const toggleBonusActivity = (activityId: BonusActivityId) => {
     const activityKey = `${todayKey}|${activityId}`
     const activity = bonusActivities.find(item => item.id === activityId)
@@ -1002,11 +1080,12 @@ function App() {
   }
 
   const startExerciseRest = (exercise: Exercise) => {
+    const restSeconds = exerciseRestDurations[exercise.id] ?? exercise.rest
     setActiveExercise(exercise.id)
     setSwipedExercise(null)
     setWorkoutSelectionHistory(current => ({ ...current, [todayKey]: selectedDay }))
-    setTimerDurationSeconds(exercise.rest)
-    setTimerSeconds(exercise.rest)
+    setTimerDurationSeconds(restSeconds)
+    setTimerSeconds(restSeconds)
     timerCuesPlayedRef.current = new Set()
     setTimerVisible(true)
     setTimerRunning(true)
@@ -1141,6 +1220,15 @@ function App() {
     setTimerVisible(true)
     setTimerRunning(true)
     resumeTimerAudio()
+  }
+
+  const adjustTimer = (deltaSeconds: number) => {
+    tactileFeedback()
+    if (deltaSeconds > 0) {
+      if (timerSeconds === 0) timerCuesPlayedRef.current = new Set()
+      setTimerDurationSeconds(current => current + deltaSeconds)
+    }
+    setTimerSeconds(current => Math.max(0, current + deltaSeconds))
   }
 
   const handleSwipeEnd = (exerciseId: string, endX: number, endY: number) => {
@@ -1378,11 +1466,27 @@ function App() {
 
                   <button className="swipe-rest" onClick={() => startExerciseRest(exercise)}>
                     <small>Descanso</small>
-                    <strong>{formatTime(exercise.rest)}</strong>
+                    <strong>{formatTime(exerciseRestDurations[exercise.id] ?? exercise.rest)}</strong>
                   </button>
 
                   {activeExercise === exercise.id && (
                     <div className="sets">
+                      <label className="rest-duration-setting">
+                        <span>Descanso de este ejercicio</span>
+                        <span className="rest-duration-control">
+                          <input
+                            type="number"
+                            min="0"
+                            max="3600"
+                            step="15"
+                            inputMode="numeric"
+                            aria-label={`Descanso en segundos para ${exercise.name}`}
+                            value={exerciseRestDurations[exercise.id] ?? exercise.rest}
+                            onChange={event => updateExerciseRest(exercise.id, event.target.value)}
+                          />
+                          <small>seg</small>
+                        </span>
+                      </label>
                       {Array.from({ length: exercise.sets }, (_, index) => index + 1).map(setIndex => {
                         const record = records[exercise.id]?.[setIndex]
                         const previousSet = records[exercise.id]?.[setIndex - 1]
@@ -1395,30 +1499,30 @@ function App() {
                               {record?.durationSeconds !== undefined && <small aria-label={`${record.durationEstimated ? 'Duración estimada' : 'Duración'} ${formatTime(record.durationSeconds)}`}>{record.durationEstimated ? '≈ ' : ''}{formatTime(record.durationSeconds)}</small>}
                             </span>
                             <label>
-                              <span>kg</span>
+                              <span>KG</span>
                               <input
                                 inputMode="decimal"
                                 value={record?.weight || ''}
                                 onFocus={() => ensureSetStarted(exercise.id, setIndex)}
                                 onChange={event => updateRecord(exercise.id, setIndex, 'weight', event.target.value)}
-                                placeholder={previousWeight ? `${previousWeight} kg` : 'KG'}
+                                placeholder={previousWeight || '—'}
                               />
                             </label>
                             <label>
-                              <span>reps</span>
+                              <span>REPS</span>
                               <input
                                 inputMode="numeric"
                                 value={record?.reps || ''}
                                 onFocus={() => ensureSetStarted(exercise.id, setIndex)}
                                 onChange={event => updateRecord(exercise.id, setIndex, 'reps', event.target.value)}
-                                placeholder={previousReps || 'REPS'}
+                                placeholder={previousReps || '—'}
                               />
                             </label>
                             <button
                               className="done-button"
                               aria-label={`Completar serie ${setIndex}`}
                               onClick={() => handleSetToggle(exercise, setIndex, Boolean(record?.done))}
-                            >{record?.done ? '✓' : '○'}</button>
+                            >✓</button>
                           </div>
                         )
                       })}
@@ -1757,8 +1861,12 @@ function App() {
           <button className="timer-close" onClick={() => { tactileFeedback(); setTimerRunning(false); setTimerVisible(false) }}>×</button>
           <p>{activeExerciseData.name}</p>
           <strong className={timerSeconds <= 10 ? 'urgent' : ''}>{formatTime(timerSeconds)}</strong>
-          <div className="timer-progress" role="progressbar" aria-label="Avance del descanso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((timerDurationSeconds - timerSeconds) / timerDurationSeconds * 100)}>
-            <span style={{ width: `${Math.min(100, (timerDurationSeconds - timerSeconds) / timerDurationSeconds * 100)}%` }} />
+          <div className="timer-adjustments" aria-label="Ajustar tiempo de descanso">
+            <button type="button" onClick={() => adjustTimer(-15)} aria-label="Restar 15 segundos">−15 s</button>
+            <button type="button" onClick={() => adjustTimer(15)} aria-label="Sumar 15 segundos">+15 s</button>
+          </div>
+          <div className="timer-progress" role="progressbar" aria-label="Avance del descanso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={timerDurationSeconds > 0 ? Math.round((timerDurationSeconds - timerSeconds) / timerDurationSeconds * 100) : 100}>
+            <span style={{ width: `${timerDurationSeconds > 0 ? Math.max(0, Math.min(100, (timerDurationSeconds - timerSeconds) / timerDurationSeconds * 100)) : 100}%` }} />
           </div>
           <div className="timer-cue-labels"><span>1/3</span><span>2/3</span><span>FIN</span></div>
           <div className="timer-actions">
